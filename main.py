@@ -80,11 +80,13 @@ while True:
     if infrared_sensor.distance() < IR_ATTACK_PROXIMITY and infrared_sensor.distance() > US_ATTACK_DISTANCE:
         print("ALVO PRÓXIMO (IR)!")
         robot.drive(IR_ATTACK_SPEED, 0)
+        INVERT_ATCK
         continue
 
     if infrared_sensor.distance() <= US_ATTACK_DISTANCE:
         print("FORÇA TOTAL!")
         robot.drive(ATTACK_SPEED, 0)
+        INVERT_ATCK *= -1
         continue
 
     # --- PRIORIDADE 4: PROCURAR OPONENTE (BUSCA ATIVA) ---
