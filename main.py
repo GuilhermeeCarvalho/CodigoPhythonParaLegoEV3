@@ -26,12 +26,11 @@ robot = DriveBase(left_motor, right_motor, wheel_diameter=56, axle_track=120)
 WHITE_LINE_THRESHOLD = 20      # Limite de reflexão para a linha branca
 
 # Constantes de Ataque
-IR_ATTACK_PROXIMITY = 60        # Limite de proximidade para o ataque do IR (0-100). MENOR = MAIS PERTO.
-US_ATTACK_DISTANCE = 30     # Distância em mm para o ataque do Ultrassônico.
-# Reduzido para permitir frenagem a tempo
+IR_ATTACK_PROXIMITY = 75        # Limite de proximidade para o ataque do IR (0-100). MENOR = MAIS PERTO.
 ATTACK_SPEED = -1000            # Velocidade de ataque padrão/longa distância (reduzida).
 IR_ATTACK_SPEED = -700          # Velocidade de ataque a curta distância (reduzida).
 INVERT_ATCK = 1 
+cont = 0 
 # Constantes de Manobra
 RETREAT_DISTANCE = 150        # Distância de recuo ao ver a linha.
 SMART_TURN_ANGLE = 50          # Ângulo de giro para a fuga da borda.
@@ -63,35 +62,21 @@ while Button.CENTER not in ev3.buttons.pressed():
 ev3.speaker.beep()
 ev3.screen.clear()
 ev3.screen.print("INICIANDO!")
-wait(5000) # Pequena pausa para o operador se afastar
+wait(5200) # Pequena pausa para o operador se afastar
 
 # Loop principal de combate
 while True:
-    # --- PRIORIDADE 1: EVITAR A BORDA ---
-    sees_line = color_sensor.reflection() > WHITE_LINE_THRESHOLD
-    
-    if sees_line:
-        print("Borda detectada! Virando para a esquerda.")
-        emergency_stop()
-        robot.turn(-SMART_TURN_ANGLE)
-        continue
 
-    # --- PRIORIDADE 2: ATAQUE CURTA DISTÂNCIA (SENSOR INFRAVERMELHO) ---
-    if infrared_sensor.distance() < IR_ATTACK_PROXIMITY and infrared_sensor.distance() > US_ATTACK_DISTANCE:
-        print("ALVO PRÓXIMO (IR)!")
-        robot.drive(IR_ATTACK_SPEED, 0)
-        INVERT_ATCK
-        continue
-
-    if infrared_sensor.distance() <= US_ATTACK_DISTANCE:
+    if infrared_sensor.distance() <= IR_ATTACK_PROXIMITY:
         print("FORÇA TOTAL!")
         robot.drive(ATTACK_SPEED, 0)
-        INVERT_ATCK *= -1
+        if cont == 1:
+            INVERT_ATCK *= -1
         continue
 
     # --- PRIORIDADE 4: PROCURAR OPONENTE (BUSCA ATIVA) ---
     else:
-        print("Procurando oponente...")
+        cont = 0
         robot.drive(SEARCH_SPEED, SEARCH_CURVE_RATE*INVERT_ATCK)
 
     wait(10)
