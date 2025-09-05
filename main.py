@@ -1,7 +1,8 @@
 #!/usr/bin/env pybricks-micropython
 from pybricks.hubs import EV3Brick
 from pybricks.ev3devices import (Motor, ColorSensor, UltrasonicSensor, InfraredSensor)
-from pybricks.parameters import Port, Stop
+# <<< ALTERAÇÃO AQUI: Adicionado 'Button' para podermos usá-lo >>>
+from pybricks.parameters import Port, Stop, Button
 from pybricks.tools import wait
 from pybricks.robotics import DriveBase
 from pybricks.media.ev3dev import SoundFile
@@ -28,15 +29,15 @@ WHITE_LINE_THRESHOLD = 20      # Limite de reflexão para a linha branca
 IR_ATTACK_PROXIMITY = 80        # Limite de proximidade para o ataque do IR (0-100). MENOR = MAIS PERTO.
 US_ATTACK_DISTANCE = 30     # Distância em mm para o ataque do Ultrassônico.
 # Reduzido para permitir frenagem a tempo
-ATTACK_SPEED = -1000             # Velocidade de ataque padrão/longa distância (reduzida).
+ATTACK_SPEED = -1000            # Velocidade de ataque padrão/longa distância (reduzida).
 IR_ATTACK_SPEED = -700          # Velocidade de ataque a curta distância (reduzida).
 
 # Constantes de Manobra
-RETREAT_DISTANCE = 150         # Distância de recuo ao ver a linha.
+RETREAT_DISTANCE = 150        # Distância de recuo ao ver a linha.
 SMART_TURN_ANGLE = 120          # Ângulo de giro para a fuga da borda.
 
 # Constantes de Busca Ativa
-SEARCH_SPEED = -150             # Velocidade de avanço durante a busca (reduzida para segurança).
+SEARCH_SPEED = -150           # Velocidade de avanço durante a busca (reduzida para segurança).
 SEARCH_CURVE_RATE = 100         # Agressividade da curva na busca.
 
 # Helper: frenagem ativa com pequena espera para estabilizar antes de manobrar
@@ -46,7 +47,23 @@ def emergency_stop():
     wait(150)
 
 # --- 3. PROGRAMA PRINCIPAL ---
-wait(2000)
+
+# <<< ALTERAÇÃO AQUI: Bloco de espera pelo botão foi adicionado >>>
+# Exibe uma mensagem na tela do EV3
+ev3.screen.clear()
+ev3.screen.print("Pressione o botao")
+ev3.screen.print("central para")
+ev3.screen.print("iniciar.")
+
+# Espera até que o botão do centro seja pressionado
+while Button.CENTER not in ev3.buttons.pressed():
+    wait(100) # Pausa para não sobrecarregar o processador
+
+# Confirmação de início
+ev3.speaker.beep()
+ev3.screen.clear()
+ev3.screen.print("INICIANDO!")
+wait(5000) # Pequena pausa para o operador se afastar
 
 # Loop principal de combate
 while True:
