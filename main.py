@@ -70,6 +70,7 @@ while True:
     if infrared_sensor.distance() <= IR_ATTACK_PROXIMITY:
         print("FORÇA TOTAL!")
         robot.drive(ATTACK_SPEED, 0)
+        cont += 1
         if cont == 1:
             INVERT_ATCK *= -1
         continue
