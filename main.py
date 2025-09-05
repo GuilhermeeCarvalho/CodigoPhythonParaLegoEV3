@@ -26,19 +26,19 @@ robot = DriveBase(left_motor, right_motor, wheel_diameter=56, axle_track=120)
 WHITE_LINE_THRESHOLD = 20      # Limite de reflexão para a linha branca
 
 # Constantes de Ataque
-IR_ATTACK_PROXIMITY = 80        # Limite de proximidade para o ataque do IR (0-100). MENOR = MAIS PERTO.
+IR_ATTACK_PROXIMITY = 60        # Limite de proximidade para o ataque do IR (0-100). MENOR = MAIS PERTO.
 US_ATTACK_DISTANCE = 30     # Distância em mm para o ataque do Ultrassônico.
 # Reduzido para permitir frenagem a tempo
 ATTACK_SPEED = -1000            # Velocidade de ataque padrão/longa distância (reduzida).
 IR_ATTACK_SPEED = -700          # Velocidade de ataque a curta distância (reduzida).
-
+INVERT_ATCK = 1 
 # Constantes de Manobra
 RETREAT_DISTANCE = 150        # Distância de recuo ao ver a linha.
-SMART_TURN_ANGLE = 120          # Ângulo de giro para a fuga da borda.
+SMART_TURN_ANGLE = 50          # Ângulo de giro para a fuga da borda.
 
 # Constantes de Busca Ativa
-SEARCH_SPEED = -150           # Velocidade de avanço durante a busca (reduzida para segurança).
-SEARCH_CURVE_RATE = 100         # Agressividade da curva na busca.
+SEARCH_SPEED = -300           # Velocidade de avanço durante a busca (reduzida para segurança).
+SEARCH_CURVE_RATE = 150         # Agressividade da curva na busca.
 
 # Helper: frenagem ativa com pequena espera para estabilizar antes de manobrar
 def emergency_stop():
@@ -73,7 +73,6 @@ while True:
     if sees_line:
         print("Borda detectada! Virando para a esquerda.")
         emergency_stop()
-        robot.straight(RETREAT_DISTANCE)
         robot.turn(-SMART_TURN_ANGLE)
         continue
 
@@ -91,6 +90,6 @@ while True:
     # --- PRIORIDADE 4: PROCURAR OPONENTE (BUSCA ATIVA) ---
     else:
         print("Procurando oponente...")
-        robot.drive(SEARCH_SPEED, SEARCH_CURVE_RATE)
+        robot.drive(SEARCH_SPEED, SEARCH_CURVE_RATE*INVERT_ATCK)
 
     wait(10)
